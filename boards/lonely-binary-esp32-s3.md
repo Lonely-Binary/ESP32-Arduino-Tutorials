@@ -21,17 +21,18 @@ That's the only board-specific line.
 
 ## Serial output: the one setting that trips everyone up
 
-Because the USB port belongs to the chip rather than to a separate serial chip, the core has to be told to send `Serial` there. **By default it isn't** — it goes to the UART pins instead, and the Serial Monitor stays completely blank even though your sketch is running perfectly.
+`Serial` can go to **two different places** on an ESP32-S3 — the chip's own USB peripheral, or the old UART pins (which is where a USB-serial bridge chip listens). The **USB CDC On Boot** setting picks which. Choose the one that doesn't match your cable and the Serial Monitor is silent while your sketch runs perfectly.
 
-**Arduino IDE → Tools → USB CDC On Boot → Enabled**
+Identify which you're on from the port name, then set accordingly:
 
-With `arduino-cli`, the equivalent is an FQBN option:
+| Port name | You're on | USB CDC On Boot | `arduino-cli` FQBN |
+|---|---|---|---|
+| `usbmodem…` | the chip's **native USB** | **Enabled** | `esp32:esp32:esp32s3:CDCOnBoot=cdc` |
+| `wchusbserial…` · `usbserial…` · `SLAB_USBtoUART` | a **USB-serial bridge** (CH340/CH343/CP210x) | **Disabled** *(the default)* | `esp32:esp32:esp32s3` |
 
-```bash
-arduino-cli compile --fqbn esp32:esp32:esp32s3:CDCOnBoot=cdc <sketch>
-```
+Both settings are correct — they just route `Serial` to different hardware. Verified on real boards in both configurations.
 
-If you ever see a board that "won't print anything", check this before you suspect your code.
+If a board "won't print anything", check this before you suspect your code.
 
 ## No buttons
 

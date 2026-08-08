@@ -14,7 +14,14 @@
 ## Before you start
 
 1. Arduino IDE → Tools → Board → **ESP32S3 Dev Module**
-2. Arduino IDE → Tools → **USB CDC On Boot → Enabled** ← don't skip this
+2. Arduino IDE → Tools → **USB CDC On Boot** — and the right answer depends on which USB port you plugged into. Look at the port name in Tools → Port:
+
+   | Port looks like | You're on | Set USB CDC On Boot to |
+   |---|---|---|
+   | `usbmodem…` (macOS) / no extra driver needed | the chip's **native USB** | **Enabled** |
+   | `wchusbserial…`, `usbserial…`, `SLAB_USBtoUART` | a **USB-serial bridge** (CH340/CH343/CP210x) | **Disabled** |
+
+   Get this backwards and the Serial Monitor stays completely blank while your sketch runs perfectly. Both settings are "correct" — they just send `Serial` to different places.
 3. Tools → Port → pick the port that appears when you plug the board in
 4. Use a USB-C **data** cable. Charge-only cables power the board but never show a port.
 
@@ -62,7 +69,7 @@ Change `40` to `120` and re-upload to see the brightness difference. Then try `r
 
 | Problem | Fix |
 |---|---|
-| **Serial Monitor is completely blank** | Tools → **USB CDC On Boot → Enabled**, then re-upload. On this board `Serial` goes to the UART pins by default, not the USB port. This is not your code's fault and it catches nearly everyone. |
+| **Serial Monitor is completely blank** | The **USB CDC On Boot** setting doesn't match your port — flip it and re-upload. See the table above. Verified both ways on real hardware: native USB needs it *Enabled*, a CH343 bridge needs it *Disabled*. This is not your code's fault and it catches nearly everyone. |
 | Serial shows garbled characters | The monitor's baud rate doesn't match `Serial.begin(115200)`. |
 | No port in the Tools → Port list | Charge-only cable, or another program is holding the port. Try a different cable first — it's usually the cable. |
 | Upload fails with "Failed to connect" | Unplug, hold **BOOT**, plug back in, release, then upload again. |
